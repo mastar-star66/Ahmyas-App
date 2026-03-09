@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#E07B39" />
+  <meta name="description" content="A personal companion app for Ahmya, Kelpie × German Shepherd." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ahmya" />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <title>Ahmya 🐾</title>
+
+  <style>
+    /* ═══════════════════════════════════════════════════════
+       DESIGN TOKENS — warm outback palette
+    ═══════════════════════════════════════════════════════ */
+    :root {
+      --ink:        #1A0F08;
+      --ink-soft:   #3D2314;
+      --bark:       #5C3317;
+      --sienna:     #8B4513;
+      --terra:      #E07B39;
+      --terra-soft: #F0A060;
+      --sand:       #F5DEB3;
+      --cream:      #FFF8F0;
+      --sage:       #7D9B76;
+      --sage-dark:  #4E6B48;
+      --muted:      #B8956B;
+      --surface:    #2A1A0E;
+      --surface2:   #3A2516;
+      --border:     rgba(224,123,57,0.18);
+      --shadow:     rgba(26,15,8,0.55);
+
+      --ff-display: 'Playfair Display', Georgia, serif;
+      --ff-body:    'Lora', Georgia, serif;
+      --ff-mono:    'Fira Mono', monospace;
+
+      --radius-sm:  8px;
+      --radius-md:  16px;
+      --radius-lg:  24px;
+      --radius-xl:  36px;
+
+      --safe-top:    env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       RESET / BASE
+    ═══════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+    body {
+      height: 100%;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: var(--ff-body);
+      line-height: 1.65;
+      overflow: hidden;
+      /* Subtle grain texture using SVG data URI */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input, textarea, select {
+      font-family: var(--ff-body);
+      font-size: 1rem;
+      color: var(--cream);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.9rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--terra); }
+    textarea { resize: vertical; min-height: 80px; }
+    select option { background: var(--ink-soft); }
+    label { display: block; font-size: 0.8rem; font-family: var(--ff-mono); color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+
+    /* ═══════════════════════════════════════════════════════
+       INSTALL BANNER
+    ═══════════════════════════════════════════════════════ */
+    #install-banner {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      padding: calc(var(--safe-top) + 10px) 16px 14px;
+      background: linear-gradient(135deg, #3A1E0A 0%, #5C2E0E 100%);
+      border-bottom: 1px solid var(--terra);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 24px rgba(224,123,57,0.25);
+      transform: translateY(-110%);
+      transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    #install-banner.visible { transform: translateY(0); }
+
+    #install-banner .banner-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    #install-banner .banner-text { flex: 1; min-width: 0; }
+    #install-banner .banner-title {
+      font-family: var(--ff-display);
+      font-size: 1.05rem;
+      color: var(--terra-soft);
+      line-height: 1.2;
+    }
+    #install-banner .banner-sub {
+      font-size: 0.78rem;
+      color: var(--sand);
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+    #install-banner .banner-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn-install {
+      background: var(--terra);
+      color: var(--ink);
+      font-family: var(--ff-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-install:hover { background: var(--terra-soft); transform: scale(1.03); }
+    .btn-dismiss {
+      font-size: 1.2rem;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      transition: color 0.2s;
+    }
+    .btn-dismiss:hover { color: var(--cream); }
+
+    /* ═══════════════════════════════════════════════════════
+       APP SHELL
+    ═══════════════════════════════════════════════════════ */
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100svh;         /* svh = small viewport height — handles mobile chrome */
+      padding-top: var(--safe-top);
+    }
+
+    /* ── Top bar ── */
+    #topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px 10px;
+      flex-shrink: 0;
+      background: linear-gradient(to bottom, rgba(26,15,8,0.95), transparent);
+    }
+    #topbar .app-name {
+      font-family: var(--ff-display);
+      font-size: 1.45rem;
+      color: var(--terra-soft);
+      letter-spacing: 0.01em;
+    }
+    #topbar .paw-icon { font-size: 1.5rem; }
+
+    /* ── Scrollable main content ── */
+    #content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 16px calc(var(--safe-bottom) + 80px);
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+    #content::-webkit-scrollbar { width: 4px; }
+    #content::-webkit-scrollbar-thumb { background: var(--bark); border-radius: 2px; }
+
+    /* ── Tab bar ── */
+    #tabbar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding-bottom: var(--safe-bottom);
+      background: rgba(26,15,8,0.97);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: stretch;
+      z-index: 100;
+    }
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px 8px;
+      gap: 3px;
+      color: var(--muted);
+      font-family: var(--ff-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .tab-btn .tab-icon { font-size: 1.3rem; transition: transform 0.2s; }
+    .tab-btn.active { color: var(--terra); }
+    .tab-btn.active .tab-icon { transform: scale(1.15); }
+    .tab-btn.active::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 2px;
+      background: var(--terra);
+      border-radius: 0 0 2px 2px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SECTION PANELS
+    ═══════════════════════════════════════════════════════ */
+    .panel { display: none; animation: fadeUp 0.3s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Section heading ── */
+    .section-heading {
+      font-family: var(--ff-display);
+      font-size: 1.7rem;
+      color: var(--terra-soft);
+      margin: 20px 0 6px;
+      line-height: 1.15;
+    }
+    .section-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-family: var(--ff-mono);
+      letter-spacing: 0.05em;
+      margin-bottom: 18px;
+    }
+    hr.divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(224,123,57,0.35), transparent);
+    }
+    .card-title {
+      font-family: var(--ff-display);
+      font-size: 1.05rem;
+      color: var(--terra-soft);
+      margin-bottom: 4px;
+    }
+    .card-meta {
+      font-family: var(--ff-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .card-body { font-size: 0.9rem; color: var(--sand); line-height: 1.6; }
+
+    /* ── Form groups ── */
+    .form-group { margin-bottom: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ── Primary button ── */
+    .btn-primary {
+      background: var(--terra);
+      color: var(--ink);
+      font-family: var(--ff-mono);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      width: 100%;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 2px 12px rgba(224,123,57,0.25);
+      margin-top: 6px;
+    }
+    .btn-primary:hover  { background: var(--terra-soft); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* ── Danger button ── */
+    .btn-danger {
+      background: transparent;
+      color: #c0392b;
+      font-family: var(--ff-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border: 1px solid rgba(192,57,43,0.3);
+      border-radius: var(--radius-sm);
+      transition: background 0.15s;
+    }
+    .btn-danger:hover { background: rgba(192,57,43,0.12); }
+
+    /* ── Tag/chip ── */
+    .tag {
+      display: inline-block;
+      font-family: var(--ff-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 100px;
+      margin-right: 5px;
+      margin-bottom: 4px;
+    }
+    .tag-terra  { background: rgba(224,123,57,0.2);  color: var(--terra-soft); }
+    .tag-sage   { background: rgba(125,155,118,0.2); color: #9ebb96; }
+    .tag-sand   { background: rgba(245,222,179,0.15); color: var(--sand); }
+
+    /* ═══════════════════════════════════════════════════════
+       PROFILE PANEL
+    ═══════════════════════════════════════════════════════ */
+    #hero-banner {
+      position: relative;
+      margin: 14px -16px 0;
+      height: 190px;
+      background: linear-gradient(135deg, #3A1E0A, #6B3520);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #hero-banner .hero-paw {
+      font-size: 8rem;
+      opacity: 0.12;
+      position: absolute;
+      right: -20px; bottom: -20px;
+      transform: rotate(-15deg);
+      pointer-events: none;
+    }
+    #hero-banner .hero-content { text-align: center; z-index: 1; }
+    #hero-banner .hero-name {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: 3.2rem;
+      color: var(--terra-soft);
+      text-shadow: 0 2px 16px rgba(0,0,0,0.5);
+      line-height: 1;
+    }
+    #hero-banner .hero-breed {
+      font-family: var(--ff-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sand);
+      opacity: 0.8;
+      margin-top: 6px;
+    }
+    /* Decorative diagonal stripe */
+    #hero-banner::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 40px;
+      background: linear-gradient(to bottom right, transparent 49%, var(--ink) 50%);
+    }
+
+    /* Stat grid */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-value {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      color: var(--terra-soft);
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-family: var(--ff-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Edit profile */
+    #profile-edit-btn {
+      font-family: var(--ff-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--terra);
+      padding: 6px 14px;
+      border: 1px solid var(--terra);
+      border-radius: var(--radius-sm);
+      transition: background 0.15s;
+    }
+    #profile-edit-btn:hover { background: rgba(224,123,57,0.1); }
+
+    .edit-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      align-items: flex-end;
+    }
+    .edit-modal.open { display: flex; }
+    .edit-sheet {
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 28px 20px calc(var(--safe-bottom) + 24px);
+      border-top: 1px solid var(--border);
+      animation: slideUp 0.35s cubic-bezier(0.34,1.2,0.64,1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+    .sheet-title {
+      font-family: var(--ff-display);
+      font-size: 1.3rem;
+      color: var(--terra-soft);
+      margin-bottom: 20px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       LOG PANEL
+    ═══════════════════════════════════════════════════════ */
+    .log-entry {
+      display: flex;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+      position: relative;
+      animation: fadeUp 0.25s ease;
+    }
+    .log-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+    }
+    .log-info { flex: 1; min-width: 0; }
+    .log-type {
+      font-family: var(--ff-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--terra);
+    }
+    .log-note { font-size: 0.9rem; color: var(--sand); margin: 2px 0 4px; }
+    .log-time { font-family: var(--ff-mono); font-size: 0.65rem; color: var(--muted); }
+    .log-delete {
+      position: absolute;
+      top: 10px; right: 10px;
+      font-size: 0.95rem; color: var(--muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: color 0.15s;
+    }
+    .log-delete:hover { color: #e74c3c; }
+
+    /* ═══════════════════════════════════════════════════════
+       HEALTH PANEL
+    ═══════════════════════════════════════════════════════ */
+    .health-condition {
+      border-left: 3px solid var(--terra);
+      padding-left: 12px;
+      margin-bottom: 10px;
+    }
+    .health-condition .cond-name {
+      font-family: var(--ff-display);
+      font-size: 0.95rem;
+      color: var(--terra-soft);
+    }
+    .health-condition .cond-note { font-size: 0.85rem; color: var(--sand); }
+
+    /* ═══════════════════════════════════════════════════════
+       TRAINING PANEL
+    ═══════════════════════════════════════════════════════ */
+    .training-skill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 10px;
+      animation: fadeUp 0.25s ease;
+    }
+    .skill-emoji { font-size: 1.4rem; flex-shrink: 0; }
+    .skill-info { flex: 1; }
+    .skill-name { font-family: var(--ff-display); font-size: 0.95rem; color: var(--sand); }
+    .skill-level {
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .skill-dots {
+      display: flex;
+      gap: 4px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+    .dot.filled { background: var(--terra); border-color: var(--terra); }
+
+    /* ═══════════════════════════════════════════════════════
+       BREED INFO PANEL
+    ═══════════════════════════════════════════════════════ */
+    .info-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .info-block h3 {
+      font-family: var(--ff-display);
+      font-size: 1.05rem;
+      color: var(--terra-soft);
+      margin-bottom: 8px;
+    }
+    .info-block p { font-size: 0.88rem; color: var(--sand); line-height: 1.65; }
+    .info-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.8rem; }
+    .info-table th {
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .info-table td { padding: 7px 8px; color: var(--sand); border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .info-table tr:last-child td { border-bottom: none; }
+
+    /* ═══════════════════════════════════════════════════════
+       EMPTY STATE
+    ═══════════════════════════════════════════════════════ */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .empty-state .empty-icon { font-size: 2.5rem; opacity: 0.4; margin-bottom: 10px; }
+    .empty-state p { font-family: var(--ff-mono); font-size: 0.78rem; letter-spacing: 0.06em; }
+
+    /* ═══════════════════════════════════════════════════════
+       TOAST NOTIFICATION
+    ═══════════════════════════════════════════════════════ */
+    #toast {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 76px);
+      left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 20px;
+      font-family: var(--ff-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      color: var(--sand);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 200;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ═══════════════════════════════════════════════════════
+       SCROLLBAR (desktop)
+    ═══════════════════════════════════════════════════════ */
+    @media (min-width: 600px) {
+      body { display: flex; justify-content: center; }
+      #app { width: 420px; box-shadow: 0 0 80px rgba(0,0,0,0.6); }
+      #tabbar { left: 50%; transform: translateX(-50%); width: 420px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     INSTALL BANNER
+     Shows on every page load; triggers the native
+     Chrome/Edge PWA install dialog.
+══════════════════════════════════════════════════════ -->
+<div id="install-banner" role="banner" aria-label="Install Ahmya app">
+  <img src="banner-icon.png" alt="Ahmya paw icon" class="banner-icon" />
+  <div class="banner-text">
+    <div class="banner-title">Add Ahmya to your home screen</div>
+    <div class="banner-sub">Install for quick access — works offline too</div>
+  </div>
+  <div class="banner-actions">
+    <button class="btn-install" id="btn-install-confirm">Install</button>
+    <button class="btn-dismiss" id="btn-install-dismiss" aria-label="Dismiss">✕</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- Top bar -->
+  <header id="topbar">
+    <span class="app-name" id="topbar-title">Ahmya</span>
+    <span class="paw-icon">🐾</span>
+  </header>
+
+  <!-- Scrollable content area -->
+  <main id="content">
+
+    <!-- ── PROFILE PANEL ── -->
+    <section class="panel active" id="panel-profile">
+      <div id="hero-banner">
+        <div class="hero-paw">🐾</div>
+        <div class="hero-content">
+          <div class="hero-name" id="hero-dog-name">Ahmya</div>
+          <div class="hero-breed" id="hero-dog-breed">Kelpie × German Shepherd</div>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="stat-grid">
+        <div class="stat-box">
+          <div class="stat-value" id="stat-age">—</div>
+          <div class="stat-label">Age</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-weight">—</div>
+          <div class="stat-label">Weight</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-sex">—</div>
+          <div class="stat-label">Sex</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
+        <button id="profile-edit-btn">Edit Profile</button>
+      </div>
+
+      <div class="card" id="profile-about-card">
+        <div class="card-title">About Ahmya</div>
+        <div class="card-body" id="profile-bio-text">Add a bio to tell Ahmya's story.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Tags</div>
+        <div style="margin-top:8px;" id="profile-tags">
+          <span class="tag tag-terra">Herding Instinct</span>
+          <span class="tag tag-sage">High Energy</span>
+          <span class="tag tag-sand">Working Dog</span>
+          <span class="tag tag-terra">Velcro Dog</span>
+          <span class="tag tag-sage">Intelligent</span>
+          <span class="tag tag-sand">Heat Tolerant</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Emergency Contacts</div>
+        <div class="card-body" id="emergency-contacts-display" style="font-size:0.85rem;">
+          Tap <em>Edit Profile</em> to add vet & emergency contacts.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── DAILY LOG PANEL ── -->
+    <section class="panel" id="panel-log">
+      <div class="section-heading">Daily Log</div>
+      <div class="section-sub">Track meals, walks, and everything in between</div>
+
+      <!-- New entry form -->
+      <div class="card">
+        <div class="card-title">New Entry</div>
+        <div style="margin-top:12px;">
+          <div class="form-group">
+            <label>Activity Type</label>
+            <select id="log-type">
+              <option value="🍗 Meal">🍗 Meal</option>
+              <option value="🚶 Walk">🚶 Walk</option>
+              <option value="🏃 Run / Hike">🏃 Run / Hike</option>
+              <option value="🎾 Play">🎾 Play</option>
+              <option value="💊 Medication">💊 Medication</option>
+              <option value="🛁 Grooming">🛁 Grooming</option>
+              <option value="😴 Rest">😴 Rest</option>
+              <option value="🏥 Vet Visit">🏥 Vet Visit</option>
+              <option value="🧠 Training">🧠 Training</option>
+              <option value="📝 Note">📝 Note</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea id="log-note" placeholder="Details about this activity…" rows="2"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Duration / Amount</label>
+              <input id="log-duration" type="text" placeholder="e.g. 45 min, 2 cups" />
+            </div>
+            <div class="form-group">
+              <label>Mood</label>
+              <select id="log-mood">
+                <option>😊 Happy</option>
+                <option>😐 Calm</option>
+                <option>🤩 Excited</option>
+                <option>😴 Tired</option>
+                <option>😟 Anxious</option>
+                <option>🤒 Unwell</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" id="btn-add-log">Add Entry</button>
+        </div>
+      </div>
+
+      <hr class="divider" />
+      <div id="log-list"></div>
+    </section>
+
+    <!-- ── HEALTH PANEL ── -->
+    <section class="panel" id="panel-health">
+      <div class="section-heading">Health & Wellness</div>
+      <div class="section-sub">Monitor conditions, meds, and vet records</div>
+
+      <!-- Watch conditions (static from breed info) -->
+      <div class="card">
+        <div class="card-title">Breed Watch Conditions</div>
+        <div style="margin-top:12px;">
+          <div class="health-condition">
+            <div class="cond-name">Hip & Elbow Dysplasia</div>
+            <div class="cond-note">Monitor gait; maintain lean weight; consider PennHIP screening.</div>
+          </div>
+          <div class="health-condition">
+            <div class="cond-name">Pannus (Chronic Superficial Keratitis)</div>
+            <div class="cond-note">UV exposure is the trigger. Use Doggles outdoors; cyclosporine drops if diagnosed.</div>
+          </div>
+          <div class="health-condition">
+            <div class="cond-name">Degenerative Myelopathy (DM)</div>
+            <div class="cond-note">Progressive in older dogs. DNA test available. Physical therapy helps quality of life.</div>
+          </div>
+          <div class="health-condition">
+            <div class="cond-name">Gastric Dilation-Volvulus (Bloat)</div>
+            <div class="cond-note">Life-threatening emergency. Multiple small meals; no vigorous exercise after eating.</div>
+          </div>
+          <div class="health-condition" style="border-color:var(--sage);">
+            <div class="cond-name">Cerebellar Abiotrophy (CA)</div>
+            <div class="cond-note">Kelpie-side risk. Ataxia signs appear 6 wk–6 mo. Watch puppy coordination.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User health notes form -->
+      <div class="card">
+        <div class="card-title">Add Health Record</div>
+        <div style="margin-top:12px;">
+          <div class="form-group">
+            <label>Record Type</label>
+            <select id="health-type">
+              <option>💊 Medication</option>
+              <option>🩺 Vet Visit</option>
+              <option>💉 Vaccination</option>
+              <option>🔬 Test Result</option>
+              <option>⚠️ Symptom</option>
+              <option>📋 General Note</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Title / Name</label>
+            <input id="health-title" type="text" placeholder="e.g. Flea prevention, Hip X-ray" />
+          </div>
+          <div class="form-group">
+            <label>Details & Notes</label>
+            <textarea id="health-note" placeholder="Dosage, findings, follow-ups…"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input id="health-date" type="date" />
+            </div>
+            <div class="form-group">
+              <label>Next Due / Follow-up</label>
+              <input id="health-next" type="date" />
+            </div>
+          </div>
+          <button class="btn-primary" id="btn-add-health">Save Record</button>
+        </div>
+      </div>
+
+      <hr class="divider" />
+      <div id="health-list"></div>
+    </section>
+
+    <!-- ── TRAINING PANEL ── -->
+    <section class="panel" id="panel-training">
+      <div class="section-heading">Training Tracker</div>
+      <div class="section-sub">Log skills, sessions, and milestones</div>
+
+      <!-- Quick reference card -->
+      <div class="card">
+        <div class="card-title">Hybrid Training Tips</div>
+        <div class="card-body" style="font-size:0.83rem; color:var(--sand);">
+          Keep sessions <strong style="color:var(--terra-soft);">15–20 minutes</strong> and fast-paced — this brain gets bored with repetition. Use task-switching: run a chain of varied commands back-to-back. Positive reinforcement only; these dogs are sensitive to corrections. Start recall on a 5–10 m long lead before off-lead work.
+        </div>
+      </div>
+
+      <!-- Add skill -->
+      <div class="card">
+        <div class="card-title">Track a Skill</div>
+        <div style="margin-top:12px;">
+          <div class="form-group">
+            <label>Skill / Command Name</label>
+            <input id="skill-name" type="text" placeholder="e.g. Recall, Settle, Find it" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category</label>
+              <select id="skill-cat">
+                <option>Basic Obedience</option>
+                <option>Impulse Control</option>
+                <option>Scent Work</option>
+                <option>Agility</option>
+                <option>Tricks</option>
+                <option>Social / Calm</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Progress (1–5)</label>
+              <input id="skill-progress" type="number" min="1" max="5" value="1" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea id="skill-note" placeholder="Training context, rewards used, challenges…" rows="2"></textarea>
+          </div>
+          <button class="btn-primary" id="btn-add-skill">Add Skill</button>
+        </div>
+      </div>
+
+      <!-- Log session -->
+      <div class="card">
+        <div class="card-title">Log a Session</div>
+        <div style="margin-top:12px;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Duration</label>
+              <input id="session-duration" type="text" placeholder="15 min" />
+            </div>
+            <div class="form-group">
+              <label>Rating</label>
+              <select id="session-rating">
+                <option>⭐⭐⭐⭐⭐ Excellent</option>
+                <option>⭐⭐⭐⭐ Good</option>
+                <option>⭐⭐⭐ Average</option>
+                <option>⭐⭐ Tough day</option>
+                <option>⭐ Very tough</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>What We Worked On</label>
+            <textarea id="session-note" placeholder="Commands, breakthroughs, distractions…" rows="2"></textarea>
+          </div>
+          <button class="btn-primary" id="btn-add-session">Log Session</button>
+        </div>
+      </div>
+
+      <hr class="divider" />
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="section-sub" style="margin:0;">Skill Board</div>
+      </div>
+      <div id="skill-list"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px;">
+        <div class="section-sub" style="margin:0;">Session Log</div>
+      </div>
+      <div id="session-list"></div>
+    </section>
+
+    <!-- ── BREED INFO PANEL ── -->
+    <section class="panel" id="panel-info">
+      <div class="section-heading">Breed Guide</div>
+      <div class="section-sub">Kelpie × German Shepherd — deep reference</div>
+
+      <!-- SUB-NAV for the info panel -->
+      <div id="info-subnav" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none;">
+        <button class="info-tab active" data-info="glance">At a Glance</button>
+        <button class="info-tab" data-info="history">History</button>
+        <button class="info-tab" data-info="physical">Physical</button>
+        <button class="info-tab" data-info="health">Health</button>
+        <button class="info-tab" data-info="behavior">Behavior</button>
+        <button class="info-tab" data-info="training">Training</button>
+        <button class="info-tab" data-info="environment">Living</button>
+        <button class="info-tab" data-info="culture">Culture</button>
+      </div>
+
+      <style>
+        #info-subnav::-webkit-scrollbar { display:none; }
+        .info-tab {
+          flex-shrink: 0;
+          font-family: var(--ff-mono);
+          font-size: 0.68rem;
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
+          padding: 7px 14px;
+          border-radius: 100px;
+          border: 1px solid var(--border);
+          color: var(--muted);
+          background: var(--surface);
+          transition: all 0.18s;
+          white-space: nowrap;
+        }
+        .info-tab.active { background: var(--terra); color: var(--ink); border-color: var(--terra); }
+        .info-section { display: none; }
+        .info-section.active { display: block; animation: fadeUp 0.25s ease; }
+        .callout {
+          background: rgba(224,123,57,0.1);
+          border-left: 3px solid var(--terra);
+          border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+          padding: 12px 14px;
+          margin: 10px 0;
+          font-size: 0.87rem;
+          color: var(--sand);
+          line-height: 1.65;
+        }
+        .callout strong { color: var(--terra-soft); }
+        .callout.sage { border-color: var(--sage); background: rgba(125,155,118,0.1); }
+        .callout.warn { border-color: #e6a817; background: rgba(230,168,23,0.1); }
+        .timeline-item {
+          display: flex;
+          gap: 14px;
+          padding: 12px 0;
+          border-bottom: 1px solid var(--border);
+        }
+        .timeline-item:last-child { border-bottom: none; }
+        .timeline-year {
+          font-family: var(--ff-mono);
+          font-size: 0.72rem;
+          color: var(--terra);
+          min-width: 42px;
+          padding-top: 2px;
+          font-weight: 500;
+        }
+        .timeline-text { font-size: 0.88rem; color: var(--sand); line-height: 1.6; }
+        .timeline-text strong { color: var(--terra-soft); }
+        .health-card {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-md);
+          overflow: hidden;
+          margin-bottom: 12px;
+        }
+        .health-card-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 13px 15px;
+          cursor: pointer;
+          user-select: none;
+        }
+        .health-card-title {
+          font-family: var(--ff-display);
+          font-size: 0.95rem;
+          color: var(--terra-soft);
+        }
+        .health-card-severity {
+          font-family: var(--ff-mono);
+          font-size: 0.62rem;
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
+          padding: 3px 9px;
+          border-radius: 100px;
+        }
+        .sev-high   { background: rgba(192,57,43,0.2);  color: #e74c3c; }
+        .sev-med    { background: rgba(230,168,23,0.2); color: #f1c40f; }
+        .sev-low    { background: rgba(125,155,118,0.2);color: #9ebb96; }
+        .health-card-body {
+          padding: 0 15px 14px;
+          font-size: 0.85rem;
+          color: var(--sand);
+          line-height: 1.7;
+          border-top: 1px solid var(--border);
+        }
+        .health-card-body dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 8px; }
+        .health-card-body dt { font-family: var(--ff-mono); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+        .health-card-body dd { color: var(--sand); margin: 0; }
+        .behavior-bar {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 9px;
+        }
+        .bar-label {
+          font-family: var(--ff-mono);
+          font-size: 0.67rem;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--muted);
+          min-width: 100px;
+        }
+        .bar-track {
+          flex: 1;
+          height: 6px;
+          background: var(--surface2);
+          border-radius: 3px;
+          overflow: hidden;
+        }
+        .bar-fill {
+          height: 100%;
+          border-radius: 3px;
+          background: linear-gradient(90deg, var(--terra), var(--terra-soft));
+          transition: width 0.6s cubic-bezier(0.34,1.2,0.64,1);
+        }
+        .bar-value {
+          font-family: var(--ff-mono);
+          font-size: 0.65rem;
+          color: var(--terra);
+          min-width: 22px;
+          text-align: right;
+        }
+      </style>
+
+      <!-- ════ AT A GLANCE ════ -->
+      <div class="info-section active" id="info-glance">
+        <div class="info-block">
+          <h3>Quick Stats</h3>
+          <table class="info-table">
+            <thead><tr><th>Metric</th><th>Kelpie</th><th>GSD</th><th>Ahmya's Mix</th></tr></thead>
+            <tbody>
+              <tr><td>Height</td><td>17–20 in</td><td>22–26 in</td><td>19–25 in</td></tr>
+              <tr><td>Weight</td><td>25–50 lb</td><td>50–90 lb</td><td>40–75 lb</td></tr>
+              <tr><td>Life Expectancy</td><td>12–15 yr</td><td>7–13 yr</td><td>10–14 yr</td></tr>
+              <tr><td>Muzzle</td><td>Long, narrow</td><td>Long, strong</td><td>Long, wedge-shaped</td></tr>
+              <tr><td>Ears</td><td>Pricked</td><td>Pricked</td><td>Pricked</td></tr>
+              <tr><td>Tail</td><td>Low, brush</td><td>Low, bushy</td><td>Low, slight curve</td></tr>
+              <tr><td>Coat</td><td>Short double</td><td>Medium double</td><td>Short–medium double</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>Hybrid Advantage:</strong> The mix typically inherits the Kelpie's level, functional topline rather than the sloped back seen in show-line GSDs — offering some protection against the orthopedic issues common in purebred German Shepherds.
+        </div>
+        <div class="info-block">
+          <h3>Coat Colors Possible</h3>
+          <p>Both breeds carry a weather-resistant double coat. The Kelpie side adds alleles for <strong style="color:var(--terra-soft);">red, chocolate, blue (smoky), fawn,</strong> and solid black (historically called "Barbs"). The GSD side contributes the classic black-and-tan saddle pattern. Expect nearly any combination of these in the hybrid.</p>
+        </div>
+        <div class="callout sage">
+          <strong>Intelligence Rank:</strong> German Shepherds rank 3rd in Stanley Coren's canine intelligence research. Australian Kelpies are considered equally capable but with a stronger independent problem-solving streak. This hybrid is effectively in the top 3 of any working-dog intelligence scale.
+        </div>
+      </div>
+
+      <!-- ════ HISTORY ════ -->
+      <div class="info-section" id="info-history">
+        <div class="info-block">
+          <h3>The Australian Kelpie — Origins</h3>
+          <p>The name "Kelpie" comes from Celtic folklore — a mythological shapeshifting water spirit, and also a well-known racehorse name in colonial Australia at the time. The breed's foundation rests on three pairs of <strong style="color:var(--terra-soft);">Scottish Working Collies</strong> — sometimes called Highland Smooth Collies or Hill Gathering Collies — imported into Victoria and New South Wales by three independent landholders in the 1860s–1870s. These were predominantly black-and-tan, short-coated, prick-eared dogs with no relation to the modern Border Collie (which wasn't formalised until roughly 25 years later).</p>
+        </div>
+
+        <div class="info-block">
+          <h3>The Founding Timeline</h3>
+          <div class="timeline-item">
+            <div class="timeline-year">c.1866</div>
+            <div class="timeline-text">George Robertson of <strong>Warrock Station</strong>, Victoria, receives two black-and-tan Working Collies imported from Scotland. A female pup from this pair becomes the foundation animal.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">c.1872</div>
+            <div class="timeline-text"><strong>Jack Gleeson</strong>, a young Irish stockman, swaps a horse for this female pup and names her <strong>Kelpie</strong>. He trains her at Ballarook Station in the Wimmera, Victoria, before heading north to work in New South Wales.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">c.1872</div>
+            <div class="timeline-text">Crossing the Murrumbidgee River, Gleeson meets his old friend <strong>Mark Tully</strong>, who gives him a black, short-haired, prick-eared dog named <strong>Moss</strong> — bred from the Rutherford strain imported from Northern Scotland. Kelpie × Moss produces an outstanding first litter shortly after Gleeson arrives at North Bolero Station, NSW.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">c.1870</div>
+            <div class="timeline-text">Messrs Elliot and Allen of Geraldra Station import two more collies from Scotland — <strong>Brutus and Jenny</strong>, another strain entirely. Their pup <strong>Caesar</strong> is given to neighbour John Rich. Gleeson later mates Kelpie to Caesar, producing a black-and-tan female pup.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1879</div>
+            <div class="timeline-text">That female pup, given to <strong>C.T.W. King</strong> and named Kelpie after her dam, ties for first place at the <strong>Forbes Sheepdog Trial</strong> — the first major trial in Australia. Her performance is so remarkable that pups from the line are immediately called "Kelpie's pups," and the name sticks. The breed is named.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1896–98</div>
+            <div class="timeline-text"><strong>Coil</strong>, a blue dog bred by John Quinn, wins the first Sydney Trial in 1896 with Gay. In 1898 he wins again with a perfect score — then breaks his leg overnight but returns the next day to score perfectly again. His daughter is later reported able to herd a chick into a tin.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1900s</div>
+            <div class="timeline-text">King & McLeod establish a famous stud on King's Kelpie bloodlines, dominating trials from 1900–1920. The all-black <strong>Barb</strong> strain — descended from Kelpie × Moss — becomes hugely influential. Black Kelpies are still called Barbs by many Australians today.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1902</div>
+            <div class="timeline-text">The first official Kelpie breed standard is written. Show and Working lines begin to diverge.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1990s</div>
+            <div class="timeline-text">Kelpies are trained in Sweden as scent and rescue dogs with high success rates. By this point, the breed has been exported to Argentina, Canada, Italy, Korea, New Zealand, the UK, and the USA.</div>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <strong>The Dingo Question:</strong> Folklore long claimed the Kelpie was crossed with the native Dingo to enhance heat tolerance. A 2019 University of Sydney genomic study was widely misreported as finding "no dingo ancestry" — but the study's lead author, Professor Claire Wade, clarified it only examined specific genes for visible traits like ear shape, not the entire genome. Whether some historic dingo introgression occurred in working strains remains an open question.
+        </div>
+
+        <div class="info-block">
+          <h3>The German Shepherd — Origins</h3>
+          <p>The GSD story is more precisely documented. <strong style="color:var(--terra-soft);">Captain Max von Stephanitz</strong> began standardising the breed in Germany in the late 1890s, drawing from existing herding dogs across German provinces. His goal was a supremely versatile utility dog — intelligent, physically powerful, handler-devoted. By 1908 the breed was AKC-recognised. During World War I the breed's name was changed to "Alsatian" in Britain and parts of the English-speaking world to distance it from its German origins. Both names are still used, though German Shepherd is now universal. The GSD ranks 2nd in overall US breed popularity according to the AKC.</p>
+        </div>
+
+        <div class="callout sage">
+          <strong>Two Philosophies Merged:</strong> The Kelpie was built for independent mustering across 30-mile stretches of outback where no human command could be heard. The GSD was built for close-range flock management and handler-directed procedure. In Ahmya, these two philosophies exist simultaneously — she can self-direct and also deeply wants your approval. That tension is why she needs both <em>jobs</em> and <em>rules</em>.
+        </div>
+      </div>
+
+      <!-- ════ PHYSICAL ════ -->
+      <div class="info-section" id="info-physical">
+        <div class="info-block">
+          <h3>Body Structure</h3>
+          <p>The hybrid typically presents as a medium-to-large, athletic dog with a robust frame. A defining characteristic is the <strong style="color:var(--terra-soft);">topline</strong> — the Kelpie carries a level, functional back suited to jumping and "backing" livestock. Many show-line GSDs carry a sloped rear that contributes to spinal stress; the hybrid frequently inherits the Kelpie's healthier, level topline instead. The muzzle is long and wedge-shaped, which facilitates efficient panting and thermoregulation — a meaningful advantage in heat.</p>
+        </div>
+        <div class="info-block">
+          <h3>Dimensions</h3>
+          <table class="info-table">
+            <thead><tr><th>Measurement</th><th>Kelpie</th><th>GSD</th><th>Hybrid Range</th></tr></thead>
+            <tbody>
+              <tr><td>Height (withers)</td><td>17–20 in / 43–51 cm</td><td>22–26 in / 56–66 cm</td><td>19–25 in / 48–64 cm</td></tr>
+              <tr><td>Weight (typical)</td><td>25–50 lb / 11–23 kg</td><td>50–90 lb / 23–41 kg</td><td>40–75 lb / 18–34 kg</td></tr>
+              <tr><td>Build type</td><td>Lithe, muscular</td><td>Heavy-boned, powerful</td><td>Athletic; usually lean-muscular</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="info-block">
+          <h3>Coat &amp; Grooming</h3>
+          <p>Both parent breeds use a weather-resistant double coat — a short dense undercoat topped by a water-repellent outer layer. In the hybrid, the result is usually a medium-short double coat. Brushing 2–3 times per week manages year-round moderate shedding. During seasonal coat blows (spring and autumn), daily brushing is recommended to keep shedding manageable and to distribute natural skin oils. Bathing should be infrequent to preserve those natural oils — only when the dog is genuinely dirty. Upright ears reduce the moisture-trapping that leads to ear infections, but should still be checked regularly.</p>
+        </div>
+        <div class="info-block">
+          <h3>Thermoregulation</h3>
+          <p>The Kelpie was bred specifically to work in extreme Australian heat and dust, covering up to 40 miles per day. This heat tolerance is partly physiological (long muzzle, efficient panting, lighter build) and potentially partly from historic dingo introgression. The hybrid inherits a meaningful advantage over heavier, short-muzzled working breeds in hot conditions — though this doesn't eliminate heat risk in extreme temperatures.</p>
+        </div>
+      </div>
+
+      <!-- ════ HEALTH ════ -->
+      <div class="info-section" id="info-health">
+        <div class="callout">
+          <strong>Hybrid Hardiness:</strong> This cross generally benefits from increased genetic diversity compared to either purebred parent. The Kelpie side in particular is historically a very hardy breed with few breed-specific conditions — but both parents share several serious predispositions that require proactive management.
+        </div>
+
+        <div class="health-card">
+          <div class="health-card-header">
+            <div class="health-card-title">Hip &amp; Elbow Dysplasia</div>
+            <span class="health-card-severity sev-high">High Risk</span>
+          </div>
+          <div class="health-card-body">
+            <p>A polygenic developmental condition where the hip (or elbow) joint fails to form correctly, leading to joint laxity, cartilage erosion, and eventually painful osteoarthritis. Roughly 20% of purebred GSDs are affected; the Kelpie line also carries the gene. Clinical signs include a "bunny hop" gait, difficulty rising, reluctance on stairs, and reduced range of motion. The hybrid's typically level topline offers some protective advantage over sloped-back GSD lines.</p>
+            <dl>
+              <dt>Screening</dt><dd>PennHIP evaluation; radiographs of both hips and elbows</dd>
+              <dt>Management</dt><dd>Maintain lean body condition (most critical factor); omega-3 fatty acids; glucosamine + chondroitin; NSAIDs when pain present; surgical options for severe cases</dd>
+              <dt>Timing</dt><dd>Can present from puppyhood but typically worsens with age</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-card-header">
+            <div class="health-card-title">Pannus — Chronic Superficial Keratitis</div>
+            <span class="health-card-severity sev-high">High Risk</span>
+          </div>
+          <div class="health-card-body">
+            <p>An immune-mediated inflammatory disease where blood vessels and pigmentation invade the cornea, potentially progressing to total vision loss if untreated. UV light exposure is the primary environmental trigger — dogs at high altitude or in high-UV regions are at significantly greater risk. Both the GSD and Kelpie lines carry elevated susceptibility, making this a significant shared vulnerability for the hybrid.</p>
+            <dl>
+              <dt>Signs</dt><dd>Pink/cloudy film spreading across the cornea; usually starts at the outer lower edge</dd>
+              <dt>Management</dt><dd>Lifelong topical corticosteroids or cyclosporine immunomodulatory drops; UV-protective goggles (Doggles) during outdoor activity are strongly recommended</dd>
+              <dt>Key fact</dt><dd>Condition is manageable but not curable — lifelong treatment required once diagnosed</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-card-header">
+            <div class="health-card-title">Degenerative Myelopathy (DM)</div>
+            <span class="health-card-severity sev-med">Moderate Risk</span>
+          </div>
+          <div class="health-card-body">
+            <p>A progressive neurological condition involving the slow breakdown of the spinal cord's white matter. Typically affects middle-aged to older dogs and is strongly associated with the GSD line, though Kelpies also carry the SOD1 gene variant linked to DM. The disease begins with hind-leg weakness and coordination loss, progressing over months to years toward paralysis.</p>
+            <dl>
+              <dt>DNA Testing</dt><dd>SOD1 gene test available — clear, carrier, or at-risk results</dd>
+              <dt>Management</dt><dd>No cure; regular physical therapy, hydrotherapy, and mobility aids (rear-wheel carts) can maintain quality of life significantly</dd>
+              <dt>Timing</dt><dd>Clinical signs typically emerge from 5 years onward</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-card-header">
+            <div class="health-card-title">Gastric Dilation-Volvulus (Bloat / GDV)</div>
+            <span class="health-card-severity sev-high">Emergency Risk</span>
+          </div>
+          <div class="health-card-body">
+            <p>A life-threatening emergency in which the stomach fills with gas and then twists on itself (volvulus), cutting off blood supply to the stomach and spleen. This can kill within hours. Deep-chested breeds like the GSD hybrid are at elevated risk.</p>
+            <dl>
+              <dt>Warning signs</dt><dd>Unproductive retching or gagging, visibly distended abdomen, pacing, restlessness, salivating, pale gums — <strong>call a vet immediately</strong></dd>
+              <dt>Prevention</dt><dd>Feed multiple small meals rather than one large meal; avoid vigorous exercise for at least 1 hour after eating; elevated food bowls are controversial — discuss with your vet</dd>
+              <dt>Treatment</dt><dd>Emergency surgery (gastropexy); prophylactic gastropexy during spay/neuter is an option worth discussing with your vet</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-card-header">
+            <div class="health-card-title">Cerebellar Abiotrophy (CA)</div>
+            <span class="health-card-severity sev-med">Kelpie Risk</span>
+          </div>
+          <div class="health-card-body">
+            <p>An inherited degenerative disease where Purkinje cells in the cerebellum — responsible for coordination and balance — prematurely die. Specific to the Kelpie side. The body attacks these cells, causing progressive ataxia.</p>
+            <dl>
+              <dt>Signs</dt><dd>Wobbly, stilted gait; wide stance; inability to gauge distance — appear between 6 weeks and 6 months of age</dd>
+              <dt>Prognosis</dt><dd>Progressive but not always fatal. Makes the dog prone to accidents throughout life. No treatment; adapt the environment to reduce injury risk</dd>
+              <dt>Note</dt><dd>DNA testing available for breeding stock</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-card-header">
+            <div class="health-card-title">Progressive Retinal Atrophy (PRA)</div>
+            <span class="health-card-severity sev-med">Both Lines</span>
+          </div>
+          <div class="health-card-body">
+            <p>A group of inherited diseases causing the photoreceptors of the retina to break down progressively, leading to night blindness first, then total blindness. Dogs often adapt remarkably well to full blindness if their environment remains consistent.</p>
+            <dl>
+              <dt>DNA Testing</dt><dd>Available — strongly recommended before breeding</dd>
+              <dt>Management</dt><dd>No treatment; maintain consistent home layout; use verbal cues; night lights can help in early stages</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-card-header">
+            <div class="health-card-title">Collie Eye Anomaly (CEA)</div>
+            <span class="health-card-severity sev-low">Kelpie Risk</span>
+          </div>
+          <div class="health-card-body">
+            <p>A congenital hereditary condition (choroidal hypoplasia) found in several herding breeds. Involves underdevelopment of the choroid layer beneath the retina. Severity ranges from minor visual impairment to blindness depending on whether the defect involves retinal detachment.</p>
+            <dl>
+              <dt>Diagnosis</dt><dd>Veterinary ophthalmological exam; DNA test available</dd>
+              <dt>Management</dt><dd>No treatment; early diagnosis helps with planning and environmental adaptation</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-card-header">
+            <div class="health-card-title">Hypertrophic Osteodystrophy (HOD)</div>
+            <span class="health-card-severity sev-med">Puppy Risk</span>
+          </div>
+          <div class="health-card-body">
+            <p>A developmental bone condition in growing large-breed puppies (typically 3–5 months of age) where decreased blood flow to the growth plates of long bones causes severe pain, heat, and swelling at the metaphyses. Can be accompanied by systemic illness including fever up to 106°F and loss of appetite.</p>
+            <dl>
+              <dt>Management</dt><dd>Pain management with NSAIDs; strict rest; supportive care; most puppies recover fully with appropriate treatment</dd>
+              <dt>Watch for</dt><dd>Lameness or swollen, hot joints at the wrist/ankle area in puppies aged 2–7 months</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-card-header">
+            <div class="health-card-title">Intestinal Lipid Malabsorption (ILM)</div>
+            <span class="health-card-severity sev-low">Kelpie Specific</span>
+          </div>
+          <div class="health-card-body">
+            <p>A Kelpie-specific condition in which the dog cannot properly absorb long-chain fatty acids from the gut. Affected dogs may show stunted growth, increased appetite, and large, greasy, foul-smelling stools despite eating well.</p>
+            <dl>
+              <dt>Management</dt><dd>Digestive enzyme supplementation and a specialised low-fat diet; condition is typically manageable once identified</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="callout warn" style="margin-top:16px;">
+          <strong>Recommended Baseline Screening:</strong> PennHIP or OFA hip/elbow evaluation; SOD1 DNA test for DM; PRA DNA panel; ophthalmological exam for CEA and pannus; cardiac exam for mitral valve disease. Ask your vet about a prophylactic gastropexy at the time of spay/neuter given the bloat risk.
+        </div>
+      </div>
+
+      <!-- ════ BEHAVIOR ════ -->
+      <div class="info-section" id="info-behavior">
+        <div class="info-block">
+          <h3>Behavioral Profile</h3>
+          <div style="margin-top:14px;">
+            <div class="behavior-bar"><div class="bar-label">Intelligence</div><div class="bar-track"><div class="bar-fill" style="width:98%"></div></div><div class="bar-value">9.8</div></div>
+            <div class="behavior-bar"><div class="bar-label">Energy Level</div><div class="bar-track"><div class="bar-fill" style="width:95%"></div></div><div class="bar-value">9.5</div></div>
+            <div class="behavior-bar"><div class="bar-label">Trainability</div><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div><div class="bar-value">9.0</div></div>
+            <div class="behavior-bar"><div class="bar-label">Herding Drive</div><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div><div class="bar-value">8.8</div></div>
+            <div class="behavior-bar"><div class="bar-label">Loyalty</div><div class="bar-track"><div class="bar-fill" style="width:95%"></div></div><div class="bar-value">9.5</div></div>
+            <div class="behavior-bar"><div class="bar-label">Guard Drive</div><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div><div class="bar-value">7.5</div></div>
+            <div class="behavior-bar"><div class="bar-label">Stranger Wariness</div><div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><div class="bar-value">7.0</div></div>
+            <div class="behavior-bar"><div class="bar-label">Vocality</div><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><div class="bar-value">8.0</div></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>The Push-Pull Dynamic:</strong> The Kelpie is an independent thinker bred to muster at a distance — no handler in earshot. The GSD is a procedure-oriented dog that thrives on sequential tasks and direct input. In the hybrid, both drives coexist: she may self-direct a problem while simultaneously watching your face for approval. Inconsistent rules create frustration that manifests as neurotic or destructive behaviour.
+        </div>
+
+        <div class="info-block">
+          <h3>The "Velcro Dog" Trait</h3>
+          <p>Both parent breeds are intensely loyal. The Kelpie is classically described as a "velcro dog" — it desires constant proximity to its person. This makes the hybrid an extraordinary companion for active people, but it's a direct cause of <strong style="color:var(--terra-soft);">separation anxiety</strong> when left alone without stimulation. Unmanaged, this produces barking, digging, and creative escape attempts as the dog redirects its high drive toward environmental manipulation.</p>
+        </div>
+
+        <div class="info-block">
+          <h3>Herding Instinct &amp; Reactivity</h3>
+          <p>The drive to control movement is deeply hardwired. The hybrid may attempt to "herd" children, other pets, cyclists, or even cars — typically by nipping at heels or using body pressure. This behaviour is triggered by sudden movement and high-pitched sounds. The GSD's guardian instinct layers on top, which can manifest as stranger wariness or dog reactivity. Early, calm exposure to diverse triggers is essential — not forced immersion, but patient observation at a comfortable distance.</p>
+        </div>
+
+        <div class="info-block">
+          <h3>Trait Breakdown</h3>
+          <table class="info-table">
+            <thead><tr><th>Trait</th><th>Kelpie Influence</th><th>GSD Influence</th><th>Hybrid Result</th></tr></thead>
+            <tbody>
+              <tr><td>Focus</td><td>Independent / stock-focused</td><td>Handler-focused</td><td>Mixed — needs "jobs"</td></tr>
+              <tr><td>Intelligence</td><td>High; problem-solving</td><td>High; procedural</td><td>Extreme; boredom-prone</td></tr>
+              <tr><td>Energy</td><td>Limitless</td><td>High</td><td>Very high — 2+ hrs/day minimum</td></tr>
+              <tr><td>Strangers</td><td>Reserved / timid</td><td>Alert / protective</td><td>Cautious; vigilant watchdog</td></tr>
+              <tr><td>Vocalization</td><td>High; whining + barking</td><td>Moderate; alert barking</td><td>High — especially when frustrated</td></tr>
+              <tr><td>With children</td><td>Good if socialised</td><td>Good if socialised</td><td>Good; may herd small kids</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ════ TRAINING ════ -->
+      <div class="info-section" id="info-training">
+        <div class="callout">
+          <strong>Core Principle:</strong> This hybrid doesn't just learn tasks — it requires a sense of <em>purpose</em> to maintain psychological stability. Think less "obedience class" and more "job assignment."
+        </div>
+
+        <div class="info-block">
+          <h3>Session Structure</h3>
+          <p>Keep training sessions to <strong style="color:var(--terra-soft);">15–20 minutes maximum</strong> — this brain gets bored with repetition, and a bored Kelpie-GSD is not a compliant one. Use <strong style="color:var(--terra-soft);">task-switching</strong>: rather than drilling the same command 20 times, build chains of varied commands in rapid succession (sit, down, spin, find it, heel) to keep the mind engaged. Positive reinforcement — high-value treats, tug toys, or enthusiastic praise — is the only effective approach. Both parent lines are sensitive to harsh corrections, which erode trust rather than building it.</p>
+        </div>
+
+        <div class="info-block">
+          <h3>Priority Skills for This Mix</h3>
+          <table class="info-table">
+            <thead><tr><th>Skill</th><th>Why It Matters</th><th>How to Approach</th></tr></thead>
+            <tbody>
+              <tr><td>Reliable Recall</td><td>High prey drive — critical for safety</td><td>Begin on 5–10 m long lead in low-distraction environments; progress slowly over weeks</td></tr>
+              <tr><td>"Implied Leave It"</td><td>Manages fixation on birds, squirrels, bikes</td><td>Reward heavily for looking away from triggers; build a strong reward history before testing</td></tr>
+              <tr><td>Settle / Mat Command</td><td>Prevents hyper-vigilance at home</td><td>Reward calm behaviour explicitly; don't just reward action — reward stillness</td></tr>
+              <tr><td>Impulse Control</td><td>Manages herding nipping and threshold behaviour</td><td>Patience games (waiting for permission to eat/play); "it's yer choice" protocol</td></tr>
+              <tr><td>Scent Work / Find It</td><td>Deep mental exhaustion — harnesses GSD tracking + Kelpie focus</td><td>Start with nose games indoors; progress to hiding objects or treats across rooms</td></tr>
+              <tr><td>Agility / Urban Obstacles</td><td>Channels athleticism and coordination</td><td>Benches, curbs, fallen logs, playground equipment count as urban agility</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-block">
+          <h3>Socialisation Philosophy</h3>
+          <p>The most important distinction for this hybrid: prioritise <strong style="color:var(--terra-soft);">calm exposure</strong> over forced interaction. Allowing the dog to observe people, other dogs, and novel environments from a comfortable distance — while remaining relaxed — builds genuine confidence. Forcing interaction (like holding the dog while strangers pet it, or throwing her into a dog park) creates sensitisation, not desensitisation. Early and consistent exposure to loud noises, different flooring, children, and traffic prevents the phobias that are common in sensitive herding breeds.</p>
+        </div>
+
+        <div class="callout sage">
+          <strong>Mental Load:</strong> A well-exercised Kelpie-GSD can still be destructive if mentally under-stimulated. One 20-minute scent session can tire this brain more effectively than a 30-minute walk. Both physical and cognitive needs must be met — not just one.
+        </div>
+      </div>
+
+      <!-- ════ ENVIRONMENT ════ -->
+      <div class="info-section" id="info-environment">
+        <div class="info-block">
+          <h3>A Common Misconception</h3>
+          <p>High-drive working dogs <em>can</em> thrive in suburban and urban environments — but only when their cognitive and physical needs are genuinely met. The hybrid's requirements are non-negotiable: a walk around the block is not exercise for this dog. At minimum, <strong style="color:var(--terra-soft);">1.5–2 hours of vigorous daily activity</strong> including off-lead running in safe areas, plus 3–4 mental enrichment sessions, is the baseline.</p>
+        </div>
+
+        <div class="info-block">
+          <h3>Environment Requirements</h3>
+          <table class="info-table">
+            <thead><tr><th>Factor</th><th>Requirement</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Fencing</td><td>Min 6 ft / 1.8 m</td><td>Notorious escape artists — consider angled netting or fence rollers</td></tr>
+              <tr><td>Daily Exercise</td><td>1.5–2 hrs vigorous</td><td>Must include off-lead time; fetch, agility, or trail running</td></tr>
+              <tr><td>Mental Enrichment</td><td>3–4 sessions/day</td><td>Puzzle toys, sniff mats, scent work, training</td></tr>
+              <tr><td>Living Space</td><td>Backyard preferred</td><td>Can adapt to apartments with consistent daily "work"</td></tr>
+              <tr><td>Noise Sensitivity</td><td>Low-stimulus home zone</td><td>Urban sirens, fireworks, and thunder are common anxiety triggers</td></tr>
+              <tr><td>Alone Time</td><td>Limited</td><td>Separation anxiety is common — gradual alone-time training is essential</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <strong>Urban Management Tips:</strong> Limit the dog's view of high-traffic streets through windows — "watching traffic" becomes a self-rewarding reactive habit quickly. Provide a dedicated quiet retreat space. Designated digging zones in the yard redirect destructive earth-moving. Frozen Kongs and snuffle mats can bridge enrichment gaps between active sessions.
+        </div>
+
+        <div class="info-block">
+          <h3>Nutrition Guidance</h3>
+          <p>Feed a high-quality, protein-forward dry food (beef, chicken, turkey, or lamb as the primary protein) meeting AAFCO nutritional standards. As an active breed, this mix is less prone to obesity — but free-feeding is still not recommended. Two measured meals per day for adults; three to four for puppies up to six months. Omega-3 fatty acid supplementation (fish oil) is especially valuable for this mix: it supports joint health (relevant given dysplasia risk), coat condition, kidney function, and acts as a natural anti-inflammatory. Discuss specific caloric needs with your vet based on Ahmya's weight, activity level, and age.</p>
+        </div>
+      </div>
+
+      <!-- ════ CULTURE ════ -->
+      <div class="info-section" id="info-culture">
+        <div class="info-block">
+          <h3>Notable Kelpies in History &amp; Media</h3>
+          <table class="info-table">
+            <thead><tr><th>Name</th><th>Story</th></tr></thead>
+            <tbody>
+              <tr><td>Gleeson's Kelpie</td><td>The foundation female — a black-and-tan working collie acquired by Jack Gleeson c.1872. Every Kelpie alive today traces back to her lineage. A statue of her stands at Ardlethan, NSW.</td></tr>
+              <tr><td>King's Kelpie</td><td>Her daughter — won the Forbes Trial in 1879, naming the entire breed. Described by observers as putting on a "brilliant display."</td></tr>
+              <tr><td>Coil</td><td>A blue dog owned by John Quinn. Won the 1898 Sydney trial perfectly — then broke his leg overnight and scored perfectly again the next day. Coil's daughter was reportedly able to herd a single chick into a tin.</td></tr>
+              <tr><td>Red Hope</td><td>A dark red Kelpie who scored in the top rankings at 52 sheepdog trials in the 1920s, winning 19. Nearly all modern Show Kelpies descend from him.</td></tr>
+              <tr><td>Red Dog</td><td>A real Kelpie mix (c.1971–1979) from the Pilbara region of Western Australia who roamed freely and became beloved by an entire community. Subject of a major 2011 Australian film. Symbol of loyalty and the independent Australian spirit.</td></tr>
+              <tr><td>Abbie Girl</td><td>A Kelpie who won the World Dog Surfing Championship — testament to the breed's extraordinary balance, focus, and ability to handle high-stimulus environments.</td></tr>
+              <tr><td>Rusty (Bluey)</td><td>A Kelpie character in the beloved Australian children's show Bluey — portrayed as disciplined, imaginative, and a natural "worker." Reinforces the Kelpie's identity as the quintessential Australian farm dog.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-block">
+          <h3>Working Roles Today</h3>
+          <p>The Kelpie-GSD hybrid is increasingly recognised in <strong style="color:var(--terra-soft);">Search and Rescue</strong> operations for its superior scenting ability combined with tireless work ethic. Examples have been identified in shelters in Oregon and Oklahoma and successfully transitioned into SAR and border patrol roles. The mix's lighter, more athletic build compared to a pure GSD allows it to navigate tight spaces and climb obstacles more efficiently — making it well-suited for urban disaster work. Their loud, carrying bark also serves as an effective deterrent in public safety applications.</p>
+        </div>
+
+        <div class="callout sage">
+          <strong>The Record Price:</strong> The highest recorded sale price for an Australian Working Kelpie at auction is $49,000 AUD — reflecting just how highly the breed's working ability is valued in the Australian livestock industry, where Kelpies save millions in labour costs annually across thousands of sheep and cattle stations.
+        </div>
+
+        <div class="callout">
+          <strong>The Hybrid's Future:</strong> As a "Kelpie Shepherd," Ahmya represents a modern evolution of the working dog — more adaptable to changing climates and urbanising landscapes than either purebred parent alone. The hybrid's "average-mutt appearance" consistently belies its extraordinary cognitive capability and devotion. For those who meet its intense demands, this cross offers a level of partnership that few other breeds can match.
+        </div>
+      </div>
+
+    </section>
+
+    <script>
+      // ── Info panel sub-navigation ──
+      // This runs inline so it's available the moment the section renders.
+      document.querySelectorAll('.info-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.info-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.info-section').forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('info-' + btn.dataset.info).classList.add('active');
+        });
+      });
+    </script>
+
+  </main><!-- /content -->
+
+  <!-- Tab bar -->
+  <nav id="tabbar">
+    <button class="tab-btn active" data-tab="profile">
+      <span class="tab-icon">🐕</span>Profile
+    </button>
+    <button class="tab-btn" data-tab="log">
+      <span class="tab-icon">📋</span>Log
+    </button>
+    <button class="tab-btn" data-tab="health">
+      <span class="tab-icon">🏥</span>Health
+    </button>
+    <button class="tab-btn" data-tab="training">
+      <span class="tab-icon">🎓</span>Train
+    </button>
+    <button class="tab-btn" data-tab="info">
+      <span class="tab-icon">📚</span>Breed
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<!-- Profile edit bottom sheet -->
+<div class="edit-modal" id="profile-modal">
+  <div class="edit-sheet">
+    <div class="sheet-title">Edit Profile</div>
+    <div class="form-group">
+      <label>Dog's Name</label>
+      <input id="edit-name" type="text" placeholder="Ahmya" />
+    </div>
+    <div class="form-group">
+      <label>Breed / Mix</label>
+      <input id="edit-breed" type="text" placeholder="Kelpie × German Shepherd" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input id="edit-dob" type="date" />
+      </div>
+      <div class="form-group">
+        <label>Sex</label>
+        <select id="edit-sex">
+          <option value="F">Female ♀</option>
+          <option value="M">Male ♂</option>
+          <option value="F(s)">Female (spayed)</option>
+          <option value="M(n)">Male (neutered)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Weight</label>
+        <input id="edit-weight" type="text" placeholder="e.g. 52 lb" />
+      </div>
+      <div class="form-group">
+        <label>Coat Color</label>
+        <input id="edit-color" type="text" placeholder="e.g. Black & Tan" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Bio</label>
+      <textarea id="edit-bio" placeholder="Tell Ahmya's story…" rows="3"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Vet Name & Phone</label>
+      <input id="edit-vet" type="text" placeholder="Dr. Smith — (555) 123-4567" />
+    </div>
+    <div class="form-group">
+      <label>Emergency Contact</label>
+      <input id="edit-emergency" type="text" placeholder="Name & number" />
+    </div>
+    <div class="form-group">
+      <label>Microchip / ID Number</label>
+      <input id="edit-chip" type="text" placeholder="Chip or tag number" />
+    </div>
+    <button class="btn-primary" id="btn-save-profile">Save Profile</button>
+    <button class="btn-primary" id="btn-cancel-profile" style="background:transparent;color:var(--muted);border:1px solid var(--border);margin-top:8px;">Cancel</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     JAVASCRIPT — PWA install, tab routing, all data logic
+══════════════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────────────
+// 1. SERVICE WORKER REGISTRATION
+//    Register sw.js — required for Chrome to consider
+//    the app "installable".
+// ─────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('[SW] Registered', reg.scope))
+      .catch(err => console.warn('[SW] Failed', err));
+  });
+}
+
+// ─────────────────────────────────────────────────────
+// 2. PWA INSTALL BANNER
+//    Chrome fires `beforeinstallprompt` when criteria
+//    are met (manifest + SW + HTTPS). We save the event
+//    and show our own custom banner, allowing us to
+//    control timing and appearance.
+//
+//    We show it on EVERY page load (no permanent dismiss)
+//    so it's always accessible.
+// ─────────────────────────────────────────────────────
+let installPromptEvent = null;
+const banner      = document.getElementById('install-banner');
+const btnInstall  = document.getElementById('btn-install-confirm');
+const btnDismiss  = document.getElementById('btn-install-dismiss');
+
+// Capture the browser's install prompt event
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();                 // stop the default mini-infobar
+  installPromptEvent = e;            // save it for later
+
+  // Show our custom banner after a short delay
+  setTimeout(() => banner.classList.add('visible'), 1800);
+});
+
+// User clicks "Install"
+btnInstall.addEventListener('click', async () => {
+  banner.classList.remove('visible');
+  if (!installPromptEvent) return;
+  installPromptEvent.prompt();        // show the native Chrome dialog
+  const { outcome } = await installPromptEvent.userChoice;
+  console.log('[PWA] Install outcome:', outcome);
+  installPromptEvent = null;
+  if (outcome === 'accepted') showToast('App installed! 🎉');
+});
+
+// User dismisses the banner (only for this session)
+btnDismiss.addEventListener('click', () => {
+  banner.classList.remove('visible');
+});
+
+// If the app is already installed, hide the banner
+window.addEventListener('appinstalled', () => {
+  banner.classList.remove('visible');
+  installPromptEvent = null;
+});
+
+// ─────────────────────────────────────────────────────
+// 3. STORAGE HELPERS
+//    All persistent data is stored in localStorage under
+//    the 'ahmya_' namespace. JSON encode/decode wrappers.
+// ─────────────────────────────────────────────────────
+const DB = {
+  get(key, fallback = null) {
+    try {
+      const raw = localStorage.getItem('ahmya_' + key);
+      return raw !== null ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('ahmya_' + key, JSON.stringify(value)); }
+    catch(e) { console.error('[DB] Write failed', e); }
+  }
+};
+
+// ─────────────────────────────────────────────────────
+// 4. TOAST NOTIFICATION
+// ─────────────────────────────────────────────────────
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+// ─────────────────────────────────────────────────────
+// 5. TAB NAVIGATION
+// ─────────────────────────────────────────────────────
+const tabs    = document.querySelectorAll('.tab-btn');
+const panels  = document.querySelectorAll('.panel');
+const titles  = { profile:'Ahmya', log:'Daily Log', health:'Health', training:'Training', info:'Breed Guide' };
+
+function switchTab(id) {
+  tabs.forEach(t  => t.classList.toggle('active',  t.dataset.tab === id));
+  panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+  document.getElementById('topbar-title').textContent = titles[id] || 'Ahmya';
+  document.getElementById('content').scrollTop = 0;
+  DB.set('activeTab', id);
+}
+
+tabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+// Restore last active tab
+const savedTab = DB.get('activeTab', 'profile');
+switchTab(savedTab);
+
+// ─────────────────────────────────────────────────────
+// 6. PROFILE  (load + save)
+// ─────────────────────────────────────────────────────
+function calcAge(dobStr) {
+  if (!dobStr) return '—';
+  const dob  = new Date(dobStr);
+  const now  = new Date();
+  const yr   = now.getFullYear() - dob.getFullYear();
+  const mo   = now.getMonth()    - dob.getMonth();
+  const total_months = yr * 12 + mo;
+  if (total_months < 12) return total_months + ' mo';
+  const years = Math.floor(total_months / 12);
+  const rem   = total_months % 12;
+  return rem ? `${years}y ${rem}m` : `${years} yr`;
+}
+
+function loadProfile() {
+  const p = DB.get('profile', {});
+  document.getElementById('hero-dog-name').textContent  = p.name   || 'Ahmya';
+  document.getElementById('hero-dog-breed').textContent = p.breed  || 'Kelpie × German Shepherd';
+  document.getElementById('stat-age').textContent       = calcAge(p.dob);
+  document.getElementById('stat-weight').textContent    = p.weight || '—';
+  document.getElementById('stat-sex').textContent       = p.sex    || '—';
+  document.getElementById('profile-bio-text').textContent = p.bio  || 'Add a bio to tell Ahmya\'s story.';
+
+  // Emergency contacts
+  const ecEl = document.getElementById('emergency-contacts-display');
+  if (p.vet || p.emergency || p.chip) {
+    let html = '';
+    if (p.vet)       html += `<div>🩺 <strong>Vet:</strong> ${p.vet}</div>`;
+    if (p.emergency) html += `<div>🆘 <strong>Emergency:</strong> ${p.emergency}</div>`;
+    if (p.chip)      html += `<div>🔖 <strong>Chip/ID:</strong> ${p.chip}</div>`;
+    ecEl.innerHTML = html;
+  } else {
+    ecEl.innerHTML = 'Tap <em>Edit Profile</em> to add vet & emergency contacts.';
+  }
+}
+
+function openProfileModal() {
+  const p = DB.get('profile', {});
+  document.getElementById('edit-name').value      = p.name      || '';
+  document.getElementById('edit-breed').value     = p.breed     || '';
+  document.getElementById('edit-dob').value       = p.dob       || '';
+  document.getElementById('edit-sex').value       = p.sex       || 'F';
+  document.getElementById('edit-weight').value    = p.weight    || '';
+  document.getElementById('edit-color').value     = p.color     || '';
+  document.getElementById('edit-bio').value       = p.bio       || '';
+  document.getElementById('edit-vet').value       = p.vet       || '';
+  document.getElementById('edit-emergency').value = p.emergency || '';
+  document.getElementById('edit-chip').value      = p.chip      || '';
+  document.getElementById('profile-modal').classList.add('open');
+}
+
+document.getElementById('profile-edit-btn').addEventListener('click', openProfileModal);
+document.getElementById('btn-cancel-profile').addEventListener('click', () => {
+  document.getElementById('profile-modal').classList.remove('open');
+});
+document.getElementById('btn-save-profile').addEventListener('click', () => {
+  const p = {
+    name:      document.getElementById('edit-name').value.trim()      || 'Ahmya',
+    breed:     document.getElementById('edit-breed').value.trim()     || 'Kelpie × German Shepherd',
+    dob:       document.getElementById('edit-dob').value,
+    sex:       document.getElementById('edit-sex').value,
+    weight:    document.getElementById('edit-weight').value.trim(),
+    color:     document.getElementById('edit-color').value.trim(),
+    bio:       document.getElementById('edit-bio').value.trim(),
+    vet:       document.getElementById('edit-vet').value.trim(),
+    emergency: document.getElementById('edit-emergency').value.trim(),
+    chip:      document.getElementById('edit-chip').value.trim(),
+  };
+  DB.set('profile', p);
+  loadProfile();
+  document.getElementById('profile-modal').classList.remove('open');
+  showToast('Profile saved ✓');
+});
+
+// Close modal on backdrop click
+document.getElementById('profile-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget)
+    e.currentTarget.classList.remove('open');
+});
+
+loadProfile();
+
+// ─────────────────────────────────────────────────────
+// 7. DAILY LOG
+// ─────────────────────────────────────────────────────
+function renderLog() {
+  const entries = DB.get('log', []);
+  const el = document.getElementById('log-list');
+
+  if (!entries.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <p>No entries yet — start logging Ahmya's day!</p>
+    </div>`;
+    return;
+  }
+
+  // Newest first
+  el.innerHTML = entries.slice().reverse().map((e, i) => `
+    <div class="log-entry">
+      <div class="log-icon">${e.type.split(' ')[0]}</div>
+      <div class="log-info">
+        <div class="log-type">${e.type}</div>
+        <div class="log-note">${e.note || '—'}</div>
+        <div class="log-time">${e.mood}${e.duration ? ' · ' + e.duration : ''} · ${e.timestamp}</div>
+      </div>
+      <button class="log-delete" data-idx="${entries.length - 1 - i}" title="Delete entry">✕</button>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('.log-delete').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const arr = DB.get('log', []);
+      arr.splice(+btn.dataset.idx, 1);
+      DB.set('log', arr);
+      renderLog();
+      showToast('Entry removed');
+    });
+  });
+}
+
+document.getElementById('btn-add-log').addEventListener('click', () => {
+  const type     = document.getElementById('log-type').value;
+  const note     = document.getElementById('log-note').value.trim();
+  const duration = document.getElementById('log-duration').value.trim();
+  const mood     = document.getElementById('log-mood').value;
+
+  const entry = {
+    type, note, duration, mood,
+    timestamp: new Date().toLocaleString('en-US', {
+      month:'short', day:'numeric', hour:'numeric', minute:'2-digit'
+    })
+  };
+
+  const arr = DB.get('log', []);
+  arr.push(entry);
+  DB.set('log', arr);
+
+  // Reset fields
+  document.getElementById('log-note').value     = '';
+  document.getElementById('log-duration').value = '';
+
+  renderLog();
+  showToast('Entry added ✓');
+});
+
+renderLog();
+
+// ─────────────────────────────────────────────────────
+// 8. HEALTH RECORDS
+// ─────────────────────────────────────────────────────
+function renderHealth() {
+  const records = DB.get('health', []);
+  const el = document.getElementById('health-list');
+
+  if (!records.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🏥</div>
+      <p>No health records yet</p>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = records.slice().reverse().map((r, i) => `
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+        <div>
+          <div class="card-title">${r.title || r.type}</div>
+          <div class="card-meta">${r.type} · ${r.date || 'No date'}${r.next ? ' → Due: ' + r.next : ''}</div>
+          <div class="card-body">${r.note || '—'}</div>
+        </div>
+        <button class="btn-danger" data-idx="${records.length - 1 - i}">Delete</button>
+      </div>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('.btn-danger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const arr = DB.get('health', []);
+      arr.splice(+btn.dataset.idx, 1);
+      DB.set('health', arr);
+      renderHealth();
+      showToast('Record removed');
+    });
+  });
+}
+
+document.getElementById('btn-add-health').addEventListener('click', () => {
+  const record = {
+    type:  document.getElementById('health-type').value,
+    title: document.getElementById('health-title').value.trim(),
+    note:  document.getElementById('health-note').value.trim(),
+    date:  document.getElementById('health-date').value,
+    next:  document.getElementById('health-next').value,
+  };
+
+  if (!record.title) { showToast('Please enter a title'); return; }
+
+  const arr = DB.get('health', []);
+  arr.push(record);
+  DB.set('health', arr);
+
+  document.getElementById('health-title').value = '';
+  document.getElementById('health-note').value  = '';
+  document.getElementById('health-date').value  = '';
+  document.getElementById('health-next').value  = '';
+
+  renderHealth();
+  showToast('Health record saved ✓');
+});
+
+renderHealth();
+
+// ─────────────────────────────────────────────────────
+// 9. TRAINING — SKILLS
+// ─────────────────────────────────────────────────────
+function renderSkills() {
+  const skills = DB.get('skills', []);
+  const el = document.getElementById('skill-list');
+
+  if (!skills.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🧠</div>
+      <p>No skills tracked yet — start building Ahmya's repertoire!</p>
+    </div>`;
+    return;
+  }
+
+  const catIcons = {
+    'Basic Obedience':'🎯', 'Impulse Control':'🧘',
+    'Scent Work':'👃', 'Agility':'🏃', 'Tricks':'✨', 'Social / Calm':'😌'
+  };
+
+  el.innerHTML = skills.slice().reverse().map((s, i) => {
+    const dots = Array.from({length:5}, (_, j) =>
+      `<div class="dot ${j < s.progress ? 'filled' : ''}"></div>`).join('');
+    return `
+      <div class="training-skill">
+        <div class="skill-emoji">${catIcons[s.category] || '🐾'}</div>
+        <div class="skill-info">
+          <div class="skill-name">${s.name}</div>
+          <div class="skill-level">${s.category}${s.note ? ' · ' + s.note.slice(0,40) : ''}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+          <div class="skill-dots">${dots}</div>
+          <button class="btn-danger" data-idx="${skills.length - 1 - i}">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  el.querySelectorAll('.btn-danger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const arr = DB.get('skills', []);
+      arr.splice(+btn.dataset.idx, 1);
+      DB.set('skills', arr);
+      renderSkills();
+      showToast('Skill removed');
+    });
+  });
+}
+
+document.getElementById('btn-add-skill').addEventListener('click', () => {
+  const name = document.getElementById('skill-name').value.trim();
+  if (!name) { showToast('Please enter a skill name'); return; }
+
+  const skill = {
+    name,
+    category: document.getElementById('skill-cat').value,
+    progress: Math.min(5, Math.max(1, +document.getElementById('skill-progress').value || 1)),
+    note:     document.getElementById('skill-note').value.trim(),
+  };
+
+  const arr = DB.get('skills', []);
+  arr.push(skill);
+  DB.set('skills', arr);
+
+  document.getElementById('skill-name').value  = '';
+  document.getElementById('skill-note').value  = '';
+  document.getElementById('skill-progress').value = '1';
+
+  renderSkills();
+  showToast('Skill added ✓');
+});
+
+renderSkills();
+
+// ─────────────────────────────────────────────────────
+// 10. TRAINING — SESSIONS
+// ─────────────────────────────────────────────────────
+function renderSessions() {
+  const sessions = DB.get('sessions', []);
+  const el = document.getElementById('session-list');
+
+  if (!sessions.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📓</div>
+      <p>No sessions logged yet</p>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = sessions.slice().reverse().map((s, i) => `
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+        <div>
+          <div class="card-title">${s.rating}</div>
+          <div class="card-meta">${s.duration || '—'} · ${s.timestamp}</div>
+          <div class="card-body">${s.note || '—'}</div>
+        </div>
+        <button class="btn-danger" data-idx="${sessions.length - 1 - i}">Delete</button>
+      </div>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('.btn-danger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const arr = DB.get('sessions', []);
+      arr.splice(+btn.dataset.idx, 1);
+      DB.set('sessions', arr);
+      renderSessions();
+      showToast('Session removed');
+    });
+  });
+}
+
+document.getElementById('btn-add-session').addEventListener('click', () => {
+  const session = {
+    rating:    document.getElementById('session-rating').value,
+    duration:  document.getElementById('session-duration').value.trim(),
+    note:      document.getElementById('session-note').value.trim(),
+    timestamp: new Date().toLocaleString('en-US', {
+      month:'short', day:'numeric', hour:'numeric', minute:'2-digit'
+    })
+  };
+
+  const arr = DB.get('sessions', []);
+  arr.push(session);
+  DB.set('sessions', arr);
+
+  document.getElementById('session-duration').value = '';
+  document.getElementById('session-note').value     = '';
+
+  renderSessions();
+  showToast('Session logged ✓');
+});
+
+renderSessions();
+</script>
+
+</body>
+</html>
